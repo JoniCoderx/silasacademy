@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   var nf = function (x, d) { return isFinite(x) ? Number(x).toLocaleString('he-IL', {maximumFractionDigits: d == null ? 4 : d, minimumFractionDigits: 0}) : '—'; };
-  var num = function (s) { var v = parseFloat(String(s).replace(/,/g, '').replace(/[^\d.\-eE]/g, '')); return isFinite(v) ? v : NaN; };
-  var list = function (s) { return String(s).split(/[\s;,]+/).map(function (t) { return t.replace(/[^\d.\-eE]/g, ''); }).filter(Boolean).map(Number).filter(isFinite); };
+  var num = function (s) { var v = parseFloat(String(s).replace(/[−–]/g, '-').replace(/,/g, '').replace(/[^\d.\-eE]/g, '')); return isFinite(v) ? v : NaN; };
+  var list = function (s) { return String(s).replace(/[−–]/g, '-').split(/[\s;,]+/).map(function (t) { return t.replace(/[^\d.\-eE]/g, ''); }).filter(Boolean).map(Number).filter(isFinite); };
   // standard normal CDF via erf (Abramowitz–Stegun 7.1.26, abs. error < 1.5e-7)
   function Phi(z) {
     var x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
@@ -11,7 +11,7 @@
     return z >= 0 ? 0.5 * (1 + e) : 0.5 * (1 - e);
   }
   function field(id, label, val, hint) { return '<label class="cl-f"><span>' + label + '</span><input id="' + id + '" inputmode="decimal" value="' + val + '" autocomplete="off">' + (hint ? '<small>' + hint + '</small>' : '') + '</label>'; }
-  function row(k, v) { return '<div class="cl-r"><span>' + k + '</span><b dir="ltr">' + v + '</b></div>'; }
+  function row(k, v) { return '<div class="cl-r"><span>' + k + '</span><b dir="' + (/[א-ת]/.test(v) ? 'rtl' : 'ltr') + '">' + v + '</b></div>'; }
 
   var CALCS = {
     z: {
@@ -63,7 +63,7 @@
     }
   };
 
-  var css = '.calc{border:1.5px solid var(--accent);border-radius:var(--r,16px);padding:18px;margin:28px 0;background:var(--accent-soft)}.calc h2{margin-top:0}'
+  var css = '.calc{border:1.5px solid var(--accent);border-radius:var(--r,16px);padding:18px;margin:28px 0;background:var(--accent-soft)}.calc h2{margin-top:0;border-top:0;padding-top:0}'
     + '.cl-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.cl-f{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.92rem}'
     + '.cl-f input{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);direction:ltr;text-align:left;min-width:0}.cl-f small{font-weight:400;color:var(--muted);font-size:.8rem}'
     + '.cl-out{margin-top:14px;background:var(--surface);border-radius:12px;padding:6px 14px}.cl-r{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.cl-r:last-child{border:0}.cl-r b{white-space:nowrap}.cl-n{color:var(--warn);font-size:.88rem;margin:8px 0}'

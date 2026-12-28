@@ -10,6 +10,9 @@
   function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
   function parseISO(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
   function fmt(d) { return d.getDate() + '.' + (d.getMonth() + 1); }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function learner() { try { return !!ACC.user() && !!S.started; } catch (e) { return false; } }  // not for visitors, nor before the welcome form
   var DOW = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
 
   // per-unit stats: coverage (share of the unit's questions tried) and accuracy (Laplace-smoothed, so 1/1 is not "100%")
@@ -37,15 +40,15 @@
     var rows = [], studyDays = Math.max(1, days - (days >= 4 ? 2 : days >= 2 ? 1 : 0));
     var perDay = Math.max(1, Math.ceil(order.length / studyDays));
     for (var i = 0; i < studyDays; i++) {
-      var d = new Date(t0.getTime() + i * DAY), units = order.slice(i * perDay, i * perDay + perDay);
+      var d = addDays(t0, i), units = order.slice(i * perDay, i * perDay + perDay);
       if (!units.length) { // all units covered: rotate back through the weakest for spaced practice
         var w = order[i % Math.min(order.length, 3)]; units = [w];
         rows.push({d: d, kind: 'review', units: units}); continue;
       }
       rows.push({d: d, kind: 'study', units: units});
     }
-    if (days >= 2) rows.push({d: new Date(t0.getTime() + (days - (days >= 4 ? 2 : 1)) * DAY), kind: 'exam', units: []});
-    if (days >= 4) rows.push({d: new Date(t0.getTime() + (days - 1) * DAY), kind: 'final', units: []});
+    if (days >= 2) rows.push({d: addDays(t0, days - (days >= 4 ? 2 : 1)), kind: 'exam', units: []});
+    if (days >= 4) rows.push({d: addDays(t0, days - 1), kind: 'final', units: []});
     return {days: days, rows: rows};
   }
 
@@ -59,7 +62,7 @@
     if (ex) { var dl = Math.round((ex - today()) / DAY); h += '<div class="xm-count"><b>' + (dl > 0 ? dl : dl === 0 ? 'היום' : '—') + '</b><span>' + (dl > 0 ? 'ימים למבחן' : dl === 0 ? 'בהצלחה!' : 'המבחן עבר') + '</span><button type="button" class="xm-link" data-xm="date">שינוי תאריך</button></div>'; }
     h += '</div>';
     if (!ex || box.__edit) {
-      h += '<form class="xm-date" data-xm="form"><label>מתי המבחן?<input type="date" required value="' + esc(S.examDate || '') + '" min="' + new Date(today().getTime() + DAY).toISOString().slice(0, 10) + '"></label><button class="btn primary">בניית תוכנית</button></form>';
+      h += '<form class="xm-date" data-xm="form"><label>מתי המבחן?<input type="date" required value="' + esc(S.examDate || '') + '" min="' + iso(addDays(today(), 1)) + '"></label><button class="btn primary">בניית תוכנית</button></form>';
     }
     h += '<div class="xm-grid"><div class="xm-card"><h3>רמת שליטה משוערת</h3><div class="xm-ring" style="--p:' + overall + '"><b>' + overall + '%</b></div>'
       + '<p class="xm-note">לפי ' + tried + ' שאלות שפתרת. זו הערכה לפי התרגול באתר, לא ציון צפוי במבחן.</p></div>';
@@ -101,7 +104,7 @@
   }
 
   function mount() {
-    if (!ready()) return;
+    if (!ready() || !learner()) return;
     var m = document.getElementById('main'); if (!m) return;
     if (typeof view === 'undefined' || view !== 'dash' || !UNITS.length || !MCQ.length) return;
     if (document.getElementById('exmode')) return;
