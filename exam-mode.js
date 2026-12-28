@@ -129,10 +129,20 @@
     + '.xm-units summary{cursor:pointer;font-weight:600;padding:4px 0}.xm-units ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.xm-units li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:.9rem}.xm-units small{color:var(--muted);direction:ltr}'
     + '.xm-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:block}.xm-bar i{display:block;height:100%;border-radius:inherit}'
     + '.xm-plan ol{list-style:none;margin:10px 0 6px;padding:0;display:flex;flex-direction:column;gap:6px}.xm-plan li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--sunk);font-size:.92rem}'
-    + '.xm-plan li.xm-today{background:var(--accent-soft);outline:2px solid var(--accent)}.xm-day{font-weight:700;font-size:.85rem;color:var(--muted)}.xm-today .xm-day{color:var(--accent)}';
+    + '.xm-plan li.xm-today{background:var(--accent-soft);outline:2px solid var(--accent)}.xm-day{font-weight:700;font-size:.85rem;color:var(--muted)}.xm-today .xm-day{color:var(--accent)}'
+    + 'body article.lesson{background:none;border:0}body .urow .ut .note{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}';   // the lesson had a border with no padding, so its text touched the line
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var mo = new MutationObserver(function () { if (!document.getElementById('exmode')) mount(); });
   function start() { var m = document.getElementById('main'); if (m) mo.observe(m, {childList: true}); mount(); }
+  // on a phone the tab row scrolls: keep the current tab in sight
+  function showTab() {
+    var n = document.getElementById('tabs'), b = n && n.querySelector('[aria-current="true"]'); if (!b) return;
+    var r = b.getBoundingClientRect(), q = n.getBoundingClientRect(); n.scrollLeft += (r.left + r.right - q.left - q.right) / 2;
+  }
+  // the listening bar sticks under the header, so it needs the header's real height
+  var top = document.querySelector('.top');
+  if (top && window.ResizeObserver) new ResizeObserver(function () { document.documentElement.style.setProperty('--hdr', top.offsetHeight + 'px'); }).observe(top);
+  var tabs = document.getElementById('tabs'); if (tabs) { new MutationObserver(showTab).observe(tabs, {childList: true}); showTab(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.addEventListener('hashchange', function () { setTimeout(mount, 60); });
 })();
