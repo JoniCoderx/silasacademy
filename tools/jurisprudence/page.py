@@ -70,6 +70,7 @@ r('.concat(CAR.exams.length?[["exam","המבחנים לדוגמה"]]:[])', '')
 r('["practice","תרגול"],["exam","מבחנים"]]', '["compare","השוואות"],["practice","תרגול"],["open","כתיבה"],["exam","מבחנים"]]')
 r('scope:"learn",open:"exam"}', 'scope:"learn"}'); r('open:vOpen,', 'open:vOpen,compare:vCompare,')
 r('${UNITS[e+1]?`<button class="btn ghost" data-go="unit"', '${WQ.filter(b=>b.unit===t.id).slice(0,1).map(b=>`<button class="btn" data-go="open" data-arg="${b.id}">✎ לכתוב תשובה פתוחה</button>`).join("")}\n      ${UNITS[e+1]?`<button class="btn ghost" data-go="unit"')
+r('e.talk?"שיחה":', 'e.talk?"הסבר":')
 # writing, comparison and exams
 cut('CASES=CAR.open||[]', 'async function resyncC', open(os.path.join(HERE, 'engine.js'), encoding='utf8').read())
 r('</head>', '<style>.wc{margin:6px 0 0;font-size:.88rem;color:var(--muted)}.wc.over{color:var(--bad);font-weight:700}.mine s{color:var(--muted);text-decoration-color:var(--bad)}.oq{font-weight:600;line-height:1.5}.cmpsel{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cmpt th[scope=row]{white-space:nowrap}.cmpt td{width:50%}.cmppairs{display:flex;flex-wrap:wrap;gap:8px}</style></head>')
